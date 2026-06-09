@@ -1,34 +1,17 @@
+
 import pytest
 import allure
 from pages.main_page import MainPage
 from pages.order_page import OrderPage
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions
+from data import ORDER_DATA_SET_1, ORDER_DATA_SET_2, BASE_URL
 
-order_data_set_1 = {
-    "name": "Иван",
-    "surname": "Иванов",
-    "address": "Москва, ул. Пушкина, д. 10",
-    "phone": "+79001234567",
-    "date": "05.06.2026",
-    "comment": "Позвоните за 30 минут"
-}
-
-order_data_set_2 = {
-    "name": "Мария",
-    "surname": "Петрова",
-    "address": "Москва, ул. Ленина, д. 25, кв. 100",
-    "phone": "+79998887766",
-    "date": "10.06.2026",
-    "comment": "Оставьте у подъезда"
-}
 
 @allure.feature("Заказ самоката")
 class TestOrder:
 
     @allure.title("Заказ через кнопку сверху")
     @allure.description("Позитивный сценарий заказа через кнопку 'Заказать' вверху страницы")
-    @pytest.mark.parametrize('order_data', [order_data_set_1, order_data_set_2])
+    @pytest.mark.parametrize('order_data', [ORDER_DATA_SET_1, ORDER_DATA_SET_2])
     def test_order_from_top_button(self, driver, order_data):
         main_page = MainPage(driver)
         order_page = OrderPage(driver)
@@ -58,7 +41,7 @@ class TestOrder:
 
     @allure.title("Заказ через кнопку снизу")
     @allure.description("Позитивный сценарий заказа через кнопку 'Заказать' внизу страницы")
-    @pytest.mark.parametrize('order_data', [order_data_set_1])
+    @pytest.mark.parametrize('order_data', [ORDER_DATA_SET_1])
     def test_order_from_bottom_button(self, driver, order_data):
         main_page = MainPage(driver)
         order_page = OrderPage(driver)
@@ -99,7 +82,7 @@ class TestLogoNavigation:
             main_page.click_scooter_logo()
 
         with allure.step("Проверить URL главной страницы"):
-            assert main_page.get_current_url() == "https://qa-scooter.praktikum-services.ru/"
+            assert main_page.get_current_url() == BASE_URL
 
     @allure.title("Переход по логотипу Яндекса")
     @allure.description("Проверка, что при нажатии на логотип Яндекса открывается Дзен в новом окне")
@@ -110,9 +93,8 @@ class TestLogoNavigation:
             main_page.click_yandex_logo()
 
         with allure.step("Переключиться на новое окно"):
-            WebDriverWait(driver, 10).until(lambda d: len(d.window_handles) > 1)
-            driver.switch_to.window(driver.window_handles[-1])
-            WebDriverWait(driver, 10).until(lambda d: "dzen.ru" in d.current_url.lower())
+            main_page.switch_to_next_window()
+            main_page.wait_until_url_contains("dzen.ru")
 
         with allure.step("Проверить URL страницы Дзена"):
-            assert "dzen.ru" in driver.current_url.lower()
+            main_page.assert_url_contains("dzen.ru")
